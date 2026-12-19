@@ -10,6 +10,15 @@ All scripts are small, single-purpose and written for Python 3.12 with the stand
   - Usage: `python -I analysis/mapleaf_benchmark_1dof.py <data_dir>`. `<data_dir>` must contain `C6-3.txt`, `RollingExpData.csv` and `RollingOriginalOR.csv` from the [MAPLEAF repository](https://github.com/henrystoldt/MAPLEAF). Those data files are not included here.
   - **Status: [Estimate].** It uses no measured speed (drag coefficient swept over 0.4/0.6/0.8), a hand-entered mass and roll inertia, a 1.15× motor time-stretch, and a Helmbold-type fin lift slope. Treat its output as a rough check only.
 
+- **`roll_models.py`**: closed-form equilibrium roll rate per unit speed (p/V) for models M0–M6 and the helix bound, for trapezoidal fin sets (Methodology v2, Step 1.4). Version pins and the source of each formula are in the docstrings.
+- **`benchmark_models_1dof.py`**: runs those models through a 1-DOF trajectory of the MAPLEAF benchmark flight (Step 1.5). It needs the same MAPLEAF files as above plus `RollingReplicatedOR.csv`. **[Estimate]:** the speed is simulated, not measured.
+- **`planform_study.py`**: a parametric fin-shape and roll-rate study (Steps 1.6–1.7). Body diameter, span ratio and speeds are **[Assumption]** placeholders until those decisions are made.
+
+## tests/
+
+- **`test_roll_models.py`**: hand-calculation checks, plus checks that solve OpenRocket's and RocketPy's roll-moment code for zero moment. Run `python -I tests/test_roll_models.py`.
+- **`rocketpy_check.py`**: runs RocketPy 1.13.0 itself and compares it with `roll_models.m3`. Needs `pip install rocketpy==1.13.0`, ideally in a separate virtual environment.
+
 ## tools/
 
 Literature and document helpers:
