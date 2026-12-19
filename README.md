@@ -1,0 +1,23 @@
+# OpenRocket roll project: code
+
+Scripts written during the desk-study phase of a project that tests OpenRocket's fin roll models (M0–M6 and the helix bound) against flight data and OpenFOAM CFD. The methodology and literature notes are kept separately; this repository holds only code.
+
+All scripts are small, single-purpose and written for Python 3.12 with the standard library (plus NumPy for the analysis script). Run them with `python -I <script> ...`.
+
+## analysis/
+
+- **`mapleaf_benchmark_1dof.py`**: a 1-DOF (vertical) roll check of the MAPLEAF/Niskanen benchmark flight (3 fins, 5° cant, C6-3 motor). It integrates roll with strip-theory forcing and damping and compares the result with the measured roll rate and with the original OpenRocket prediction.
+  - Usage: `python -I analysis/mapleaf_benchmark_1dof.py <data_dir>`. `<data_dir>` must contain `C6-3.txt`, `RollingExpData.csv` and `RollingOriginalOR.csv` from the [MAPLEAF repository](https://github.com/henrystoldt/MAPLEAF). Those data files are not included here.
+  - **Status: [Estimate].** It uses no measured speed (drag coefficient swept over 0.4/0.6/0.8), a hand-entered mass and roll inertia, a 1.15× motor time-stretch, and a Helmbold-type fin lift slope. Treat its output as a rough check only.
+
+## tools/
+
+Literature and document helpers:
+
+- **`xref.py`**: looks up one or more DOIs on Crossref and prints title, authors, journal, volume, issue, pages and date.
+- **`xsearch.py`**: Crossref bibliographic search; prints the top 3 matches for each query string.
+- **`s2search.py`**: Semantic Scholar search, filtered to roll/spin/cant/OpenRocket papers, with retry and rate-limit back-off.
+- **`h2t.py`**: converts a saved HTML page to plain text (`h2t.py in.html out.txt`).
+- **`upd.py`**: a one-off script that applied the 19 Dec 2026 "L1/L2 is exploratory" edits to two Markdown literature-review files. Kept for the record; it will not run against other files.
+
+The Crossref and Semantic Scholar scripts call public APIs without keys. Set `PYTHONIOENCODING=utf-8` on Windows to avoid console encoding errors.
