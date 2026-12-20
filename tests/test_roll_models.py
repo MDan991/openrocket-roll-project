@@ -134,6 +134,29 @@ def test_m4_rejects_three_fins():
     raise AssertionError("M4 should reject 3 fins")
 
 
+def test_m4_trailing_edge_condition():
+    ok = rm.FinSet(0.06, 0.03, 0.05, 0.033, n=4, sweep=0.06)    # root TE level with tip LE
+    bad = rm.FinSet(0.06, 0.03, 0.05, 0.033, n=4, sweep=0.061)  # root TE ahead of tip LE
+    assert rm.trailing_edge_ok(ok) and not rm.trailing_edge_ok(bad)
+    rm.m4(ok, DELTA)
+    try:
+        rm.m4(bad, DELTA)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("M4 should reject a fin violating the trailing-edge condition")
+    # d/b above 0.3 is allowed (0.3 is a result in NACA Rep. 1088, not a limit).
+    assert rm.FinSet(0.06, 0.03, 0.0495, 0.033).d_over_b > 0.3
+    assert math.isfinite(rm.m4(rm.FinSet(0.06, 0.03, 0.0495, 0.033), DELTA))
+
+
+def test_applicability_flags():
+    a = rm.applicability(rm.FinSet(0.06, 0.03, 0.0495, 0.033))  # d/b = 0.40
+    assert a["M5_inside_eastman_fit"] and a["M4_table_range"] and a["M4_cruciform"]
+    b = rm.applicability(rm.FinSet(0.06, 0.03, 0.12, 0.033))    # d/b = 0.216
+    assert not b["M5_inside_eastman_fit"]
+
+
 def test_m5_m6_hand_values():
     fs = QUAD
     assert math.isclose(rm.m5(fs, DELTA), 0.930233 * DELTA / fs.y_c, rel_tol=1e-5)

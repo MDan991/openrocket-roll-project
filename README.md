@@ -12,7 +12,7 @@ All scripts are small, single-purpose and written for Python 3.12 with the stand
 
 - **`roll_models.py`**: closed-form equilibrium roll rate per unit speed (p/V) for models M0–M6 and the helix bound, for trapezoidal fin sets (Methodology v2, Step 1.4). Version pins and the source of each formula are in the docstrings.
 - **`benchmark_models_1dof.py`**: runs those models through a 1-DOF trajectory of the MAPLEAF benchmark flight (Step 1.5). It needs the same MAPLEAF files as above plus `RollingReplicatedOR.csv`. **[Estimate]:** the speed is simulated, not measured.
-- **`planform_study.py`**: a parametric fin-shape and roll-rate study (Steps 1.6–1.7). Body diameter, span ratio and speeds are **[Assumption]** placeholders until those decisions are made.
+- **`planform_study.py`**: a parametric fin-shape and roll-rate study for the BT-80 body (Steps 1.6–1.7). The 66.0 mm diameter is a nominal value to be measured; span ratio and speeds are **[Assumption]** placeholders.
 
 ## tests/
 

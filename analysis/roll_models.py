@@ -226,17 +226,36 @@ _M4_DB = np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
 _M4_RAD = np.array([0.60, 0.62, 0.65, 0.70, 0.73, 0.78, 0.83, 0.88, 0.96])
 
 
+def trailing_edge_ok(fs: FinSet) -> bool:
+    """Adams & Dugan (NACA Rep. 1088, p. 3): no point of the trailing edge may lie ahead
+    of the most forward point of maximum span.
+
+    For a trapezoid the maximum span is the tip chord, whose most forward point is the
+    tip leading edge at x = sweep. The trailing edge runs from x = c_r (root) to
+    x = sweep + c_t (tip), so the condition reduces to c_r >= sweep.
+    """
+    return fs.root >= fs.sweep
+
+
 def m4(fs: FinSet, delta: float) -> float:
     """Adams & Dugan slender-body theory (cruciform only): p/V = 2 delta / (b R_AD(d/b)).
 
     b is the inclusive span 2 (r + s). R_AD is interpolated linearly in Morote 2018
-    Table 1 (two-figure values). Raises outside d/b = 0.1-0.9 or for n != 4.
+    Table 1 (two-figure values). Raises for n != 4, outside d/b = 0.1-0.9 (table range,
+    not a limit of the theory), or if the trailing-edge condition fails.
+
+    Note: NACA Rep. 1088's "up to a body-diameter/maximum-span ratio of 0.3" is a result
+    (damping and forcing are practically independent of d/b up to 0.3 in A&D's own
+    normalization), not a validity limit. The theory's real condition, slenderness, has
+    no numerical threshold in the report and is not checked here.
     """
     if fs.n != 4:
         raise ValueError("M4 (Adams & Dugan) covers cruciform (4-fin) configurations only")
     db = fs.d_over_b
     if not 0.1 <= db <= 0.9:
         raise ValueError(f"d/b = {db:.3f} is outside the tabulated range 0.1-0.9")
+    if not trailing_edge_ok(fs):
+        raise ValueError("trailing edge lies ahead of the tip leading edge (sweep > root chord)")
     rad = float(np.interp(db, _M4_DB, _M4_RAD))
     b = 2 * (fs.body_radius + fs.span)
     return 2 * delta / (b * rad)
@@ -265,6 +284,22 @@ MODELS = {
     "M5": m5,
     "M6": m6,
 }
+
+
+EASTMAN_DB_RANGE = (0.333, 0.49)  # Sigal 1999: Eastman's ten configurations, folding-fin rocket excluded
+
+
+def applicability(fs: FinSet) -> dict:
+    """Range checks that do not stop a model from being evaluated, for reporting."""
+    db = fs.d_over_b
+    return {
+        "d_over_b": db,
+        "M4_table_range": 0.1 <= db <= 0.9,
+        "M4_trailing_edge_ok": trailing_edge_ok(fs),
+        "M4_cruciform": fs.n == 4,
+        "M5_inside_eastman_fit": EASTMAN_DB_RANGE[0] <= db <= EASTMAN_DB_RANGE[1],
+        "panel_aspect_ratio": fs.panel_aspect_ratio,  # slenderness: no sourced threshold
+    }
 
 
 def all_models(fs: FinSet, delta: float) -> dict[str, float]:
